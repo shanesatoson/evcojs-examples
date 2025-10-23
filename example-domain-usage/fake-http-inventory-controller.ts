@@ -70,7 +70,48 @@ export async function POST_RETURN(body: PostBodyDto) {
   }
 }
 
-export async function GET_INVENTORY_STATE() {
-  const inventoryState = await createState(INVENTORY_CONTEXT, ["/book/123"]);
+/**
+ * fake HTTP controller to mark a copy as lost
+ *
+ * @param body http body
+ */
+export async function POST_MARK_LOST(body: PostBodyDto) {
+  try {
+    await handleCommand({
+      type: "command.book-inventory.mark.copy.lost", //identifier of the command to find the handler
+      subjects: ["/book/" + body.isbn], //events to rebuild the state
+      data: {
+        //payload data for the command
+        isbn: body.isbn,
+      },
+    });
+  } catch (e: unknown) {
+    console.log(e);
+  }
+}
+
+/**
+ * fake HTTP controller to mark a lost copy as found
+ *
+ * @param body http body
+ */
+export async function POST_MARK_FOUND(body: PostBodyDto) {
+  try {
+    await handleCommand({
+      type: "command.book-inventory.mark.copy.found", //identifier of the command to find the handler
+      subjects: ["/book/" + body.isbn], //events to rebuild the state
+      data: {
+        //payload data for the command
+        isbn: body.isbn,
+      },
+    });
+  } catch (e: unknown) {
+    console.log(e);
+  }
+}
+
+export async function GET_INVENTORY_STATE(isbn?: string) {
+  const bookIsbn = isbn || "123";
+  const inventoryState = await createState(INVENTORY_CONTEXT, ["/book/" + bookIsbn]);
   return inventoryState;
 }

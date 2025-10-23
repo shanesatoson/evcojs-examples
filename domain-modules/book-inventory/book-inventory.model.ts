@@ -24,6 +24,20 @@ export interface BorrowBookCommand {
   isbn: string;
 }
 
+/**
+ * Mark a copy as lost
+ */
+export interface MarkCopyAsLostCommand {
+  isbn: string;
+}
+
+/**
+ * Mark a copy as found
+ */
+export interface MarkCopyAsFoundCommand {
+  isbn: string;
+}
+
 //event from book-catalog domain
 /**
  * A book was cataloged
@@ -56,10 +70,25 @@ export interface BookBorrowedEvent {
 }
 
 /**
+ * A copy of a book was marked as lost
+ */
+export interface BookCopyLostEvent {
+  isbn: string;
+}
+
+/**
+ * A lost copy of a book was found
+ */
+export interface BookCopyFoundEvent {
+  isbn: string;
+}
+
+/**
  * The state of the inventory domain
  */
 export interface State {
   isbn: string;
   amount: number;
   maxCopies: number;
+  lostCopies: number;
 }

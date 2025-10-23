@@ -10,6 +10,8 @@ import {
 } from "../../database/in-memory-database";
 import {
   BookBorrowedEvent,
+  BookCopyFoundEvent,
+  BookCopyLostEvent,
   BookCopyRegisteredEvent,
   INVENTORY_CONTEXT,
   State,
@@ -55,6 +57,30 @@ function onBookReturned(event: CloudEvent<BookBorrowedEvent>, state?: State) {
 }
 
 /**
+ * Handles the event.book.copy.lost event.
+ * Stores the event in the fake in-memory-database.
+ * @param event the event which should be handled
+ * @param state the current state of the domain, can be null
+ */
+function onBookCopyLost(event: CloudEvent<BookCopyLostEvent>, state?: State) {
+  eventStore.push({ ...event });
+
+  updateProjection(event.data.isbn, state!);
+}
+
+/**
+ * Handles the event.book.copy.found event.
+ * Stores the event in the fake in-memory-database.
+ * @param event the event which should be handled
+ * @param state the current state of the domain, can be null
+ */
+function onBookCopyFound(event: CloudEvent<BookCopyFoundEvent>, state?: State) {
+  eventStore.push({ ...event });
+
+  updateProjection(event.data.isbn, state!);
+}
+
+/**
  * Loads the events from the fake in-memory-database, which is used for simplicity of the example.
  * In a real application you would use a real database connection here.
  * @param subjects the subjects for which the events should be loaded
@@ -73,6 +99,7 @@ function updateProjection(isbn: string, state: State) {
     ...currentProjection,
     amount: state!.amount,
     maxCopies: state!.maxCopies,
+    lostCopies: state!.lostCopies,
   };
   projectionTable.set(isbn, projection);
 }
@@ -87,6 +114,8 @@ export function registerEventhandlerAndStateloading() {
   registerEventhandler("event.book.copy.registered", onBookRegistered);
   registerEventhandler("event.book.copy.borrowed", onBookBorrowed);
   registerEventhandler("event.book.copy.returned", onBookReturned);
+  registerEventhandler("event.book.copy.lost", onBookCopyLost);
+  registerEventhandler("event.book.copy.found", onBookCopyFound);
 
   registerStateLoadingFunction(INVENTORY_CONTEXT, stateLoading);
 }
