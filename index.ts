@@ -7,6 +7,8 @@ import {
 import {
   GET_INVENTORY_STATE,
   POST_BORROW,
+  POST_MARK_FOUND,
+  POST_MARK_LOST,
   POST_REGISTER,
   POST_RETURN,
 } from "./example-domain-usage/fake-http-inventory-controller";
@@ -43,10 +45,41 @@ await POST_RETURN({
   isbn: "123",
 });
 
+let inventoryState = await GET_INVENTORY_STATE();
+console.log("After returning 1 copy:", inventoryState); //amount 1, maxCopies 2
+
+// Test Lost/Found functionality
+console.log("\n=== Testing Lost/Found functionality ===");
+
+// Mark one available copy as lost
+await POST_MARK_LOST({
+  isbn: "123",
+});
+
+inventoryState = await GET_INVENTORY_STATE();
+console.log("After marking 1 available copy as lost:", inventoryState);
+// Expected: amount 0, maxCopies 2, lostCopies 1
+
+// Try to borrow when no copies available
+try {
+  await POST_BORROW({
+    isbn: "123",
+  });
+} catch (e) {
+  console.log("Cannot borrow - no copies available (as expected)");
+}
+
+// Find the lost copy
+await POST_MARK_FOUND({
+  isbn: "123",
+});
+
+inventoryState = await GET_INVENTORY_STATE();
+console.log("After finding the lost copy:", inventoryState);
+// Expected: amount 1, maxCopies 2, lostCopies 0
+
 const catalogState = await GET_CATALOG_STATE();
-console.log("catalog state:", catalogState);
-const inventoryState = await GET_INVENTORY_STATE();
-console.log("inventory state: ", inventoryState); //amount 1, maxCopies 2
+console.log("\nfinal catalog state:", catalogState);
 
 console.log("");
 console.log("# ----------------------------------------------- #");
